@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alumni Survey Hub · Demo (fictitious data)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1E2B45; --navy2: #3F5A80; --red: #9E2F2A; --gold: #D9A43B; --bg: #F3F3F1; --card: #FFFFFF;
+    --soft: #E8EFF7; --line: #E3E6EA; --ink: #1B2333; --muted: #5B6472; --green: #2F7D4F; --greenbg: #E6F3EA;
+    --amber: #9A6200; --amberbg: #FBF0DA; --redbg: #F8E3E1; --teal: #3E8E7E; --purplebg: #EEE8F6; --purple: #6B4E9B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Source Sans 3', Arial, sans-serif; font-size: 15px; }
+  a { color: var(--navy2); }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .label { font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: var(--ink); }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .demo { background: #FFF8E1; border-bottom: 1px solid #F3E2A9; color: #7a5b00; padding: 9px 28px; font-size: 13px; }
+
+  header { background: var(--navy); color: #fff; display: flex; align-items: center; gap: 24px; padding: 14px 28px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; padding-right: 24px; border-right: 1px solid rgba(255,255,255,.25); }
+  .logo { width: 40px; height: 40px; border-radius: 6px; background: #fff; position: relative; overflow: hidden; }
+  .logo::after { content: ''; position: absolute; left: 7px; top: 7px; width: 26px; height: 26px; background: var(--navy2); border-radius: 0 0 0 14px; }
+  .brand-name { font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; line-height: 1.05; }
+  .title { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 26px; }
+  .subtitle { font-family: 'IBM Plex Mono', monospace; letter-spacing: .2em; font-size: 13px; opacity: .85; margin-top: 2px; }
+  .head-right { margin-left: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .updated { font-family: 'IBM Plex Mono', monospace; font-size: 13px; opacity: .9; }
+  .btn { font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px; border-radius: 999px; padding: 11px 22px; border: 0; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-ghost { background: transparent; color: #fff; border: 2px solid #fff; }
+  .btn-dark { background: var(--navy); color: #fff; }
+  .btn-line { background: #fff; color: var(--navy); border: 1.5px solid #C9CFD8; }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  button:disabled { opacity: .5; cursor: default; }
+
+  nav { background: #fff; border-bottom: 1px solid var(--line); display: flex; gap: 6px; padding: 8px 16px 0; overflow-x: auto; }
+  .tab { font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 16px; color: #3B4556; padding: 14px 20px 12px; cursor: pointer; border: 2px solid transparent; border-bottom: 0; white-space: nowrap; position: relative; }
+  .tab.active { color: var(--navy); border-color: var(--navy); border-radius: 4px 4px 0 0; }
+  .tab.active::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: 0; height: 4px; background: var(--gold); }
+  .badge { font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #EEF0F3; border-radius: 999px; padding: 2px 8px; margin-left: 6px; font-weight: 500; }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 60px; }
+  .panel { display: none; } .panel.active { display: block; }
+  .grid { display: grid; gap: 18px; }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+  .g6 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  @media (max-width: 520px) { .g2 { grid-template-columns: 1fr; } main { padding: 18px 12px 40px; } header { padding: 14px 16px; } .brand { border: 0; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px; }
+  .card.dark { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .card.soft { background: var(--soft); border-color: #D3DEEA; }
+  .card .label { margin-bottom: 14px; }
+  .card.dark .label { color: #fff; }
+  .big { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1; margin: 4px 0 10px; }
+  .mid { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 34px; line-height: 1; margin: 6px 0 10px; }
+  .section { margin-top: 28px; }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tile { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: #fff; }
+  .tile .mid { font-size: 30px; }
+  .tile.click { cursor: pointer; } .tile.click:hover { border-color: var(--navy2); }
+
+  .bar { height: 14px; background: #E9ECF0; border-radius: 999px; overflow: hidden; display: flex; }
+  .bar > span { display: block; height: 100%; }
+  .bar .done { background: var(--navy2); } .bar .goal { background: var(--gold); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 14px; margin: 6px 6px 0 0; }
+  .chip.green { background: var(--greenbg); color: var(--green); } .chip.amber { background: var(--amberbg); color: var(--amber); } .chip.red { background: var(--redbg); color: var(--red); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .1em; font-size: 12px; font-weight: 600; text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; min-width: 34px; text-align: center; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .p-green { background: var(--greenbg); color: var(--green); } .p-amber { background: var(--amberbg); color: var(--amber); } .p-grey { background: #F0F1F3; color: #6B7280; } .p-purple { background: var(--purplebg); color: var(--purple); } .p-red { background: var(--redbg); color: var(--red); }
+  .rowbar { min-width: 60px; width: 22%; }
+  .g2 .rowbar { min-width: 40px; }
+  .g2 th, .g2 td { padding-left: 6px; padding-right: 6px; }
+  .weeks { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding-top: 10px; }
+  .wk { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 26px; }
+  .wk .col { width: 100%; max-width: 46px; background: var(--navy2); border-radius: 6px 6px 0 0; }
+  .wk .n { font-size: 12px; font-weight: 700; margin-bottom: 4px; } .wk .d { font-size: 11px; color: var(--muted); margin-top: 6px; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+
+  input[type=text], input[type=number], input[type=password], select, textarea { font-family: inherit; font-size: 15px; padding: 11px 14px; border: 1.5px solid #CBD2DB; border-radius: 10px; background: #fff; color: var(--ink); width: 100%; }
+  select[multiple] { height: 110px; padding: 6px; }
+  .fl { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 14px; }
+  .checks label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 14px 4px 0; font-size: 14px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; } .row > * { flex: 1; min-width: 150px; }
+  .note { font-size: 14px; color: var(--muted); }
+  pre { white-space: pre-wrap; font-family: inherit; background: #FAFAF9; border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin: 10px 0 0; max-height: 360px; overflow: auto; font-size: 14px; }
+  .ok { color: var(--green); } .err { color: var(--red); } .warn { color: var(--amber); }
+  .msg { margin-top: 12px; font-size: 14px; }
+  tr.detail td { background: var(--soft); padding: 14px 18px; }
+  .touch { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .touch select { width: auto; } .touch input { flex: 1; min-width: 220px; }
+  .hist td { font-size: 13px; padding: 6px 8px; border-color: #d6dfeb; }
+  .actbtns { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .tag.warn { background: #FFF1DC; color: #8A5A00; margin-left: 0; white-space: normal; }
+  .tag.sf { background: var(--redbg); color: var(--red); }
+  .progress { height: 8px; background: #E9ECF0; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .progress > div { height: 100%; width: 0; background: var(--navy2); transition: width .3s; }
+  .tag { font-size: 11px; font-family: 'IBM Plex Mono', monospace; padding: 2px 6px; border-radius: 6px; background: #EEF0F3; color: #555; margin-left: 6px; white-space: nowrap; }
+  .alist td { font-size: 14px; }
+  .alist .nm { font-weight: 700; }
+  .linkbtn { background: none; border: 0; color: var(--navy2); cursor: pointer; padding: 0; font-size: 14px; text-decoration: underline; font-family: inherit; }
+  .stsel { padding: 6px 8px; font-size: 13px; border-radius: 8px; min-width: 150px; }
+  .notes { padding: 6px 8px; font-size: 13px; border-radius: 8px; min-width: 180px; }
+  .empty { padding: 24px; text-align: center; color: var(--muted); }
+  .loading { padding: 60px; text-align: center; color: var(--muted); }
+  code { background: #F1F2F4; padding: 2px 6px; border-radius: 6px; word-break: break-all; font-size: 13px; }
+  ol li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="demo"><b>Demo with fictitious data.</b> Every person, business, number and message here is invented, and nothing connects to a real system. Edits and "sends" stay in this page and reset when you reload it.</div>
+<header>
+  <div class="brand"><div class="logo"></div><div class="brand-name">Demo<br>Organization</div></div>
+  <div><div class="title">Alumni Survey Hub</div><div class="subtitle" id="subtitle">ALUMNI ANNUAL SURVEY</div></div>
+  <div class="head-right">
+    <span class="updated" id="updated">Loading…</span>
+    <button class="btn btn-red" id="btnRefresh" target="_self">Refresh</button>
+    <a class="btn btn-ghost" id="btnSheet" href="#">Open spreadsheet</a>
+  </div>
+</header>
+<nav>
+  <div class="tab active" data-tab="overview">Overview</div>
+  <div class="tab" data-tab="alumni">Alumni <span class="badge" id="bAlumni">0</span></div>
+  <div class="tab" data-tab="outreach">Outreach <span class="badge" id="bSent">0</span></div>
+  <div class="tab" data-tab="responses">Responses</div>
+  <div class="tab" data-tab="settings">Settings</div>
+</nav>
+
+<main>
+  <section class="panel active" id="panel-overview"><div class="loading">Loading the latest numbers…</div></section>
+
+  <section class="panel" id="panel-alumni">
+    <div class="label" style="margin-bottom:6px">Alumni</div>
+    <div class="note" style="margin-bottom:18px">Your list lives in the "Alumni" tab of the spreadsheet. Changes you make here (status, notes) save to the sheet right away.</div>
+    <div class="card">
+      <div class="row">
+        <input type="text" id="aSearch" placeholder="Search by name, account, email, phone, cohort or notes" style="flex:3">
+        <select id="aStatus"><option value="">All statuses</option></select>
+        <select id="aCohort"><option value="">All cohorts</option></select>
+        <select id="aGroup">
+          <option value="">Everyone</option>
+          <option value="prevNotYet">Completed last year, not yet this year</option>
+          <option value="outDenom">Outside the denominator</option>
+          <option value="excluded">Excluded from survey</option>
+          <option value="sfUpd">Update in Salesforce required</option>
+          <option value="cons:Every year">Answered every previous year</option>
+          <option value="cons:Most years">Answered most previous years</option>
+          <option value="cons:Some years">Answered some previous years</option>
+          <option value="cons:Never answered">Never answered before</option>
+          <option value="cons:No history available">No history available</option>
+          <option value="cons:2026 cohort (first survey)">2026 cohort (first survey)</option>
+        </select>
+      </div>
+      <div class="note" id="aCount" style="margin:14px 0 4px">Loading…</div>
+      <div class="scroll"><table class="alist" id="aTable"></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-outreach">
+    <div class="section-head"><div><div class="label">Outreach</div><div class="note">Build a segment, preview, send a test to yourself, then send. Alumni marked "Exclude from Survey" are never included.</div></div>
+      <button class="btn btn-line btn-sm" id="btnPreset">Completed <span class="py"></span>, not yet <span class="cy"></span></button></div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="label">1 · Segment</div>
+        <div class="checks" id="statusBoxes"></div>
+        <div class="row">
+          <div><span class="fl" id="prevLabel">Completed last year</span>
+            <select id="prev"><option value="any">All</option><option value="Yes">Completed</option><option value="No">Did not complete</option><option value="notYes">No / no data</option><option value="blank">No data</option></select></div>
+          <div><span class="fl">Denominator</span>
+            <select id="denom"><option value="any">All</option><option value="in">Inside only</option><option value="out">Outside only (data updates)</option></select></div>
+        </div>
+        <div class="row">
+          <div><span class="fl">Cohort</span><select id="cohorts" multiple></select></div>
+          <div><span class="fl">Program</span><select id="programs" multiple></select></div>
+          <div><span class="fl">Latest response</span><select id="respBuckets" multiple></select></div>
+        </div>
+        <div class="note" style="margin-top:6px">Nothing selected = all. Ctrl/Cmd + click to pick several.</div>
+        <div class="row">
+          <div><span class="fl">No contact for at least (days)</span><input type="number" id="contactDays" min="0" placeholder="e.g. 7"></div>
+          <div><span class="fl">Max # of contacts so far</span><input type="number" id="maxContacts" min="0" placeholder="e.g. 2"></div>
+        </div>
+        <div class="row">
+          <div><span class="fl">Order</span><select id="sort"><option value="oldest">Stalest info first</option><option value="newest">Most recent response first</option><option value="">Sheet order</option></select></div>
+          <div><span class="fl">Search</span><input type="text" id="search" placeholder="Name, email, ID, notes"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label">2 · Channel and message</div>
+        <div class="checks">
+          <label><input type="radio" name="channel" value="email" checked> Email (Gmail) <span class="tag" id="quotaTag"></span></label>
+          <label><input type="radio" name="channel" value="wa_api"> WhatsApp Business API <span class="tag" id="waTag"></span></label>
+          <label><input type="radio" name="channel" value="wa_manual"> Manual WhatsApp (wa.me links)</label>
+        </div>
+        <span class="fl">Template</span><select id="template"></select>
+        <div style="margin-top:14px">
+          <button class="btn btn-dark btn-sm" id="btnSegment">Show segment</button>
+          <button class="btn btn-line btn-sm" id="btnPreview">Preview</button>
+        </div>
+        <div id="segBox" style="display:none;margin-top:16px">
+          <div><span class="mid" id="segCount">0</span> alumni in this segment</div>
+          <div class="note" id="segExcluded"></div>
+          <div class="scroll" style="max-height:220px;overflow:auto;margin-top:8px"><table id="segList"></table></div>
+        </div>
+        <div id="prevBox" style="display:none;margin-top:16px">
+          <div class="note" id="prevMeta"></div>
+          <pre id="prevBody"></pre>
+        </div>
+        <div class="label" style="margin-top:22px">3 · Send</div>
+        <div id="sendButtons">
+          <button class="btn btn-line btn-sm" id="btnTest">Send me a test</button>
+          <button class="btn btn-red btn-sm" id="btnSend">Send to segment</button>
+        </div>
+        <div id="manualButtons" style="display:none">
+          <button class="btn btn-dark btn-sm" id="btnManual">Create "Segment" tab with links</button>
+          <div class="note" style="margin-top:8px">Open each link in the "Segment" tab, send the message from WhatsApp and check "Sent". Then, in the spreadsheet menu: Survey &gt; Log checked sends.</div>
+        </div>
+        <div class="progress" id="progWrap" style="display:none"><div id="progBar"></div></div>
+        <div class="msg" id="sendMsg"></div>
+      </div>
+    </div>
+    <div class="card section">
+      <div class="section-head"><div class="label">Recent outreach</div><span class="note">Last 25 messages from the "Outreach Log" tab</span></div>
+      <div class="scroll"><table id="logTable"></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-responses">
+    <div class="grid g2">
+      <div class="card">
+        <div class="label">Mark who completed</div>
+        <p class="note">In the form tool: Submissions &gt; Export &gt; CSV, then upload the file here. Responses match by Email or by the 18 Character ID (if your form has a hidden ID field). Uploading the same file again does not create duplicates.</p>
+        <span class="fl">Which year are these responses from?</span>
+        <select id="respTarget"></select>
+        <span class="fl">CSV file</span><input type="file" id="csvFile" accept=".csv,text/csv">
+        <div style="margin-top:14px"><button class="btn btn-dark btn-sm" id="btnImport">Import CSV</button>
+          <button class="btn btn-line btn-sm" id="btnSyncSheet">Sync from export tab</button></div>
+        <div class="note" style="margin-top:10px">"Sync from export tab" reads the tab named in Config &gt; RESPONSES_SHEET (for example if you use the form tool's Google Sheets integration).</div>
+        <div class="msg" id="respBox"></div>
+      </div>
+      <div class="card soft">
+        <div class="label">Automatic option (recommended)</div>
+        <p class="note">In the form tool, turn on the <b>Google Sheets</b> integration for the 2026 survey. Then write in Config &gt; RESPONSES_SHEET the tab name it writes to (if it is in this file) or the URL of the spreadsheet it creates. Every 30 minutes, new responses are marked Completed on their own. "Sync from export tab" does it right away.</p>
+        <p class="note">Another option is the webhook (Settings tab), which marks people the moment they submit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-settings">
+    <div class="grid g2">
+      <div class="card">
+        <div class="label">Salesforce data</div>
+        <div id="sfStatus" class="note"></div>
+        <p class="note">Columns A to W of the "Alumni" tab come from your Salesforce report and refresh on every sync. Outreach columns, statuses and notes are never overwritten. "Sync now" uses the API when it is set up, otherwise it re-imports the report tab.</p>
+        <span class="fl">Connected App Client ID (Consumer Key)</span><input type="password" id="sfId" placeholder="Paste to save or replace">
+        <span class="fl">Client Secret (Consumer Secret)</span><input type="password" id="sfSecret" placeholder="Paste to save or replace">
+        <div style="margin-top:12px"><button class="btn btn-line btn-sm" id="btnSfSave">Save</button>
+          <button class="btn btn-line btn-sm" id="btnSfTest">Test connection</button>
+          <button class="btn btn-dark btn-sm" id="btnSfSync">Sync now</button>
+          <button class="btn btn-line btn-sm" id="btnSfAuto">Turn on daily sync</button></div>
+        <div class="msg" id="sfMsg"></div>
+      </div>
+      <div class="card soft">
+        <div class="label">No API access? Upload the report</div>
+        <p class="note">In Salesforce, open the report and choose Export &gt; Details only &gt; CSV. Upload it here. It does the same as a sync: it updates columns A to W and adds new people.</p>
+        <span class="fl">Report CSV</span><input type="file" id="sfCsv" accept=".csv,text/csv">
+        <div style="margin-top:12px"><button class="btn btn-dark btn-sm" id="btnSfCsv">Import report</button></div>
+        <div class="msg" id="sfCsvMsg"></div>
+      </div>
+      <div class="card">
+        <div class="label">Automatic reminders</div>
+        <div id="autoStatus" class="note"></div>
+        <p class="note">Days, hour, template, spacing and caps are set in the "Config" tab (AUTO_ keys). Pick days when Salesforce does not send its automated emails.</p>
+        <button class="btn btn-dark btn-sm" id="btnAutoOn">Turn on</button>
+        <button class="btn btn-line btn-sm" id="btnAutoOff">Pause</button>
+        <button class="btn btn-line btn-sm" id="btnAutoPreview">Who gets the next one?</button>
+        <div class="msg" id="autoMsg"></div>
+      </div>
+      <div class="card">
+        <div class="label">WhatsApp Business Cloud API</div>
+        <div id="waStatus" class="note"></div>
+        <p class="note">You need a WhatsApp Business account in Meta, the Phone number ID (Config &gt; WA_PHONE_NUMBER_ID), a permanent token and approved templates. Suggested texts to submit are in the "Templates" tab, last column.</p>
+        <input type="password" id="waToken" placeholder="Paste the access token here">
+        <div style="margin-top:10px"><button class="btn btn-dark btn-sm" id="btnToken">Save token</button></div>
+        <div class="msg" id="tokenMsg"></div>
+      </div>
+      <div class="card">
+        <div class="label">Form webhook</div>
+        <div id="whStatus" class="note"></div>
+        <ol class="note" style="padding-left:18px">
+          <li>Generate a secret token below.</li>
+          <li>In Apps Script: <b>Deploy &gt; New deployment &gt; Web app</b>, Execute as <b>Me</b>, Who has access <b>Anyone</b>. This second link only receives responses; it does not show the Hub to anyone outside the team.</li>
+          <li>In the form tool: Settings &gt; Integrations &gt; Webhooks. Paste that new link (ending in <code>/exec</code>) followed by <code>?token=YOUR_TOKEN</code>.</li>
+          <li>Submit a test response and check the "Form Responses" tab.</li>
+        </ol>
+        <button class="btn btn-line btn-sm" id="btnWebhook">Generate webhook token</button>
+        <div class="msg" id="whOut"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ DEMO BACKEND: replaces Google Apps Script with fictitious in-memory data ============ -->
+<script>
+(function () {
+  let seed = 4242;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const YEAR = 2026, PREV = 2025;
+  const TODAY = new Date(2026, 10, 3, 9, 0);
+  const OPEN = new Date(2026, 8, 8), CLOSE = new Date(2026, 11, 15), GOAL = 120;
+  const LOADED = [2023, 2024, 2025];
+  const NEWLABEL = YEAR + ' cohort (first survey)', NOHIST = 'No history available';
+  const STATUS = { NONE: 'Not contacted', CONTACTED: 'Contacted', REPLIED: 'Replied, pending', DONE: 'Completed', DECLINED: 'Not interested', INVALID: 'Invalid contact info' };
+  const STATUS_LIST = Object.values(STATUS);
+  const firsts = ['Alex','Maria','Daniel','Sofia','Marcus','Elena','Jordan','Priya','Lucas','Camila','Noah','Isabel','Ethan','Valeria','Omar','Hannah','Mateo','Grace','Diego','Aisha','Samuel','Lucia','Victor','Naomi','Tomas','Ruth','Leo','Carmen','Adrian','Mia'];
+  const lasts = ['Rivera','Chen','Okafor','Morales','Bennett','Ortiz','Patel','Nguyen','Silva','Hughes','Ramos','Foster','Kim','Castillo','Brooks','Navarro','Lopez','Reed','Mendez','Walker','Ibarra','Cole','Vega','Hart','Santos'];
+  const bizs = ['Harbor & Pine Co.','Brightline Studio','Greenfield Foods','Copperleaf Design','Northgate Logistics','Sunrise Dental Group','Blue Mesa Analytics','Oakridge Builders','Lumen Health Partners','Riverbend Coffee','Atlas Print Works','Cedar Street Bakery','Summit Tutoring','Pinecrest Landscaping','Marlow Tech Services','Orchard Lane Market','Stonebridge Consulting','Willow Creative','Anchor Point Fitness','Granite Peak Supply'];
+  const locs = ['Austin, TX','Phoenix, AZ','Miami, FL','Denver, CO','Chicago, IL','San Jose, CA','Atlanta, GA','Seattle, WA','Albuquerque, NM','Houston, TX'];
+  const COHORTS = ['Cohort A','Cohort B','Cohort C','Cohort D','Cohort E','Cohort F','Accelerator 1','Accelerator 2','Accelerator 3'];
+  const NEWC = ['Cohort E','Cohort F','Accelerator 3'];
+  const isNew = c => NEWC.indexOf(c) > -1;
+  const progOf = c => /^Accelerator/.test(c) ? 'Startup Accelerator' : 'Scaling Program';
+  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const fmt = d => d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const fmtShort = d => d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+
+  const ppl = [];
+  for (let i = 0; i < 190; i++) {
+    const c = pick(COHORTS), fn = pick(firsts), ln = pick(lasts);
+    const hist = isNew(c) ? [] : [2021, 2022, 2023, 2024, 2025].filter(() => rnd() < 0.55);
+    const prevYes = hist.indexOf(PREV) > -1;
+    const r = rnd(), doneP = prevYes ? 0.62 : 0.3;
+    let st = STATUS.NONE;
+    if (r < doneP) st = STATUS.DONE; else if (r < doneP + 0.2) st = STATUS.CONTACTED; else if (r < doneP + 0.27) st = STATUS.REPLIED;
+    else if (r < doneP + 0.29) st = STATUS.DECLINED; else if (r < doneP + 0.31) st = STATUS.INVALID;
+    const done = st === STATUS.DONE ? new Date(OPEN.getTime() + rnd() * (TODAY - OPEN)) : null;
+    const nC = st === STATUS.NONE ? 0 : 1 + Math.floor(rnd() * 3);
+    const my = hist.length ? Math.max.apply(null, hist) : 0;
+    const p = {
+      id: '003' + String(100000 + i * 37), name: fn + ' ' + ln, first: fn, last: ln, business: pick(bizs), location: pick(locs),
+      email1: (fn + '.' + ln + (i % 7 === 0 ? i : '') + '@example.com').toLowerCase(), email2: '',
+      phone: rnd() < 0.85 ? '+1 (555) ' + String(100 + Math.floor(rnd() * 899)) + '-' + String(1000 + Math.floor(rnd() * 8999)) : '',
+      cohort: c, program: progOf(c), status: st, hist: hist, prevYes: prevYes, done: done, contacts: nC,
+      lastContact: nC ? new Date(TODAY - rnd() * 26 * 86400000) : null, channel: nC ? pick(['Email', 'Email', 'WhatsApp API']) : '', notes: '',
+      optout: rnd() < 0.03, denom: rnd() < 0.04, sfUpd: rnd() < 0.04, lastResp: my ? new Date(my, Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 27)) : null,
+      rev: rnd() < 0.5 ? 80000 + Math.floor(rnd() * 2200000) : 0, revLast: 60000 + Math.floor(rnd() * 2000000), lastBy: nC ? 'teammate' + (1 + Math.floor(rnd() * 3)) + '@example.com' : '',
+      history: []
+    };
+    if (nC) p.history.push({ date: fmtShort(p.lastContact), channel: p.channel, type: 'Invitation', result: 'Sent', note: '', by: p.lastBy });
+    ppl.push(p);
+  }
+  const LOG = [];
+  ppl.filter(p => p.lastContact).sort((a, b) => b.lastContact - a.lastContact).slice(0, 30).forEach(p =>
+    LOG.push({ date: fmtShort(p.lastContact), name: p.name, channel: p.channel, template: 'Invitation', result: 'Sent', detail: rnd() < 0.3 ? 'Automatic' : '', by: p.lastBy }));
+
+  const TPL = {
+    'Invitation': { s: 'Your alumni experience: {{year}} Annual Survey', b: 'Hi {{first_name}},\n\nI hope you are doing well.\n\nEach year, we invite our alumni community to share how their businesses have grown and how their experience has evolved. Your responses help us understand the real impact of our programs and strengthen the support available across the network.\n\nHere is your personal link to the {{year}} Alumni Annual Survey:\n{{survey_link}}\n\nWe would be grateful if you could complete it by {{deadline}}.\n\nWith gratitude,\n{{signature}}' },
+    'Reminder': { s: 'Reminder: {{year}} Alumni Annual Survey', b: 'Hi {{first_name}},\n\nA quick reminder that the {{year}} Alumni Annual Survey is still open.\n\nYour personal link:\n{{survey_link}}\n\nThe survey closes on {{deadline}}. If you have already completed it, thank you, and please disregard this message.\n\nWith gratitude,\n{{signature}}' },
+    'Final reminder': { s: 'Final days for the {{year}} Alumni Annual Survey', b: 'Hi {{first_name}},\n\nThe survey closes on {{deadline}}, and we would love to include your experience.\n\nYour personal link:\n{{survey_link}}\n\nThank you for being part of this network.\n\nWith gratitude,\n{{signature}}' },
+    'Thank you': { s: 'Thank you for completing the {{year}} Alumni Annual Survey', b: 'Hi {{first_name}},\n\nThank you for taking the time to complete the survey. Your responses help us tell the story of our alumni with evidence.\n\nWith gratitude,\n{{signature}}' },
+    'WA Invitation': { s: '', b: 'Hi {{first_name}}, the {{year}} Alumni Annual Survey is now open. Here is your personal link: {{survey_link}} Thank you!', wa: 'survey_invitation' },
+    'WA Reminder': { s: '', b: 'Hi {{first_name}}, a friendly reminder that the survey closes on {{deadline}}. Your personal link: {{survey_link}}', wa: 'survey_reminder' }
+  };
+  const EMAIL_T = ['Invitation', 'Reminder', 'Final reminder', 'Thank you'], WA_T = ['WA Invitation', 'WA Reminder'];
+  const render = (t, p) => t.replace(/\{\{\s*first_name\s*\}\}/g, p ? p.first : 'Alex').replace(/\{\{\s*year\s*\}\}/g, YEAR).replace(/\{\{\s*deadline\s*\}\}/g, 'December 15')
+    .replace(/\{\{\s*signature\s*\}\}/g, 'The Program Team').replace(/\{\{\s*survey_link\s*\}\}/g, 'https://example.com/survey?id=' + (p ? p.id : '0031000000'));
+
+  const respBucket = p => {
+    if (isNew(p.cohort) && !p.hist.length) return NEWLABEL;
+    if (!p.lastResp) return NOHIST;
+    const y = p.lastResp.getFullYear();
+    return y <= YEAR - 4 ? (YEAR - 4) + ' or earlier' : String(Math.min(y, YEAR - 1));
+  };
+  const RESP_BUCKETS = [NEWLABEL, NOHIST, (YEAR - 4) + ' or earlier', String(YEAR - 3), String(YEAR - 2), String(YEAR - 1)];
+  const consistency = p => {
+    const mine = p.hist.filter(y => LOADED.indexOf(y) > -1);
+    if (!p.hist.length && isNew(p.cohort)) return { label: NEWLABEL, answered: 0, of: 0 };
+    const a = mine.length;
+    const label = a === 0 ? 'Never answered' : a === LOADED.length ? 'Every year' : a / LOADED.length >= 0.5 ? 'Most years' : 'Some years';
+    return { label: label, answered: a, of: LOADED.length };
+  };
+  const yearsOf = p => { const s = p.hist.slice(); if (p.status === STATUS.DONE) s.push(YEAR); return s.sort(); };
+  const den = () => ppl.filter(p => !p.optout && !p.denom);
+  const PAST = [PREV, PREV - 1, PREV - 2];
+
+  function group(fn, order) {
+    const g = {};
+    den().forEach(p => {
+      const k = fn(p) || '(no data)';
+      g[k] = g[k] || { total: 0, done: 0, past: PAST.map(() => 0) };
+      g[k].total++; if (p.status === STATUS.DONE) g[k].done++;
+      const ys = yearsOf(p); PAST.forEach((y, i) => { if (ys.indexOf(y) > -1) g[k].past[i]++; });
+    });
+    const keys = order ? order.filter(k => g[k]) : Object.keys(g).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return keys.map(k => ({ name: k, total: g[k].total, done: g[k].done, past: g[k].past }));
+  }
+  function stats() {
+    const rows = den(), done = rows.filter(p => p.status === STATUS.DONE);
+    const prevYes = rows.filter(p => p.prevYes), retained = prevYes.filter(p => p.status === STATUS.DONE).length;
+    const outD = ppl.filter(p => p.denom && !p.optout);
+    const now = TODAY.getTime();
+    const last14 = done.filter(p => now - p.done <= 14 * 86400000).length;
+    const prev14 = done.filter(p => { const d = now - p.done; return d > 14 * 86400000 && d <= 28 * 86400000; }).length;
+    const daysLeft = Math.ceil((CLOSE - TODAY) / 86400000);
+    const projected = Math.round(done.length + last14 / 14 * daysLeft);
+    const neededPerWeek = Math.max(0, Math.ceil((GOAL - done.length) / Math.max(daysLeft / 7, 1)));
+    const wk = {};
+    done.forEach(p => { const d = new Date(p.done); const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); wk[m.getTime()] = wk[m.getTime()] || { label: m.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), n: 0 }; wk[m.getTime()].n++; });
+    const since = days => LOG.filter(l => l.result === 'Sent').length && ppl.filter(p => p.lastContact && now - p.lastContact <= days * 86400000).length;
+    const newRows = rows.filter(p => isNew(p.cohort));
+    return {
+      year: YEAR, prevYear: PREV, total: rows.length, done: done.length, pending: rows.length - done.length, rate: done.length / rows.length,
+      prevYes: prevYes.length, retained: retained, prevNotYet: prevYes.length - retained,
+      outDenom: { total: outD.length, done: outD.filter(p => p.status === STATUS.DONE).length }, excluded: ppl.filter(p => p.optout).length,
+      notContacted: rows.filter(p => p.status === STATUS.NONE).length, contactedNotDone: rows.filter(p => p.status === STATUS.CONTACTED || p.status === STATUS.REPLIED).length,
+      last14: last14, prev14: prev14, daysLeft: daysLeft, closeDate: '2026-12-15', goal: GOAL, projected: projected, neededPerWeek: neededPerWeek,
+      byStatus: STATUS_LIST.map(s => ({ name: s, total: rows.filter(p => p.status === s).length })),
+      byCohort: group(p => p.cohort), byNewCohort: group(p => p.cohort, NEWC),
+      newCohortsTotal: { total: newRows.length, done: newRows.filter(p => p.status === STATUS.DONE).length }, newCohortNames: NEWC,
+      pastYears: PAST, byProgram: group(p => p.program), byResp: group(p => respBucket(p), RESP_BUCKETS),
+      byConsistency: group(p => consistency(p).label, ['Every year', 'Most years', 'Some years', 'Never answered', NOHIST, NEWLABEL]),
+      loadedYears: LOADED, sfUpd: ppl.filter(p => p.sfUpd).length,
+      cross: [
+        { name: 'Completed ' + PREV, total: prevYes.length, done: retained },
+        { name: 'Did not complete ' + PREV, total: rows.filter(p => !p.prevYes && p.hist.length).length, done: rows.filter(p => !p.prevYes && p.hist.length && p.status === STATUS.DONE).length },
+        { name: 'No ' + PREV + ' data', total: rows.filter(p => !p.hist.length).length, done: rows.filter(p => !p.hist.length && p.status === STATUS.DONE).length }
+      ],
+      weeks: Object.keys(wk).sort((a, b) => a - b).map(k => wk[k]),
+      sent7: since(7), sent30: since(30),
+      channels: ['Email', 'WhatsApp API', 'Manual WhatsApp', 'Call'].map(ch => ({ name: ch, sent: ppl.filter(p => p.channel === ch).length, auto: Math.round(ppl.filter(p => p.channel === ch).length * 0.3) }))
+    };
+  }
+  const auto = { active: false, trigger: false, enabled: 'No', days: 'Tue,Thu', hour: '10', template: 'Reminder', channel: 'Email', minDays: '7', stop: '2026-12-15' };
+  const sf = { domain: 'example.my.salesforce.com', reportId: '00OXXXXXXXXXXXX', api: false, tab: 'Salesforce Report', creds: false, auto: false, hour: '7', lastSync: 'Nov 3, 7:00 AM', lastResult: 'Demo: new 0, updated 12' };
+  const hub = () => ({ year: YEAR, prevYear: PREV, statuses: STATUS_LIST, defaultStatuses: [STATUS.NONE, STATUS.CONTACTED, STATUS.REPLIED],
+    cohorts: COHORTS.slice(), programs: ['Scaling Program', 'Startup Accelerator'], respBuckets: RESP_BUCKETS, auto: auto,
+    templates: { email: EMAIL_T, whatsapp: WA_T }, quota: 93, total: ppl.length, surveyReady: true,
+    wa: { token: false, phoneId: false, testNumber: '' }, webhook: { token: '', url: '' }, sf: sf, me: 'you@example.com' });
+
+  function filterSeg(f, ch) {
+    const ex = { optout: 0, noContact: 0 }, list = [];
+    const q = String(f.search || '').toLowerCase();
+    ppl.forEach(p => {
+      if (f.statuses && f.statuses.length && f.statuses.indexOf(p.status) === -1) return;
+      if (f.prev === 'Yes' && !p.prevYes) return;
+      if (f.prev === 'No' && (p.prevYes || !p.hist.length)) return;
+      if (f.prev === 'notYes' && p.prevYes) return;
+      if (f.prev === 'blank' && p.hist.length) return;
+      if (f.cohorts && f.cohorts.length && f.cohorts.indexOf(p.cohort) === -1) return;
+      if (f.programs && f.programs.length && f.programs.indexOf(p.program) === -1) return;
+      if (f.respBuckets && f.respBuckets.length && f.respBuckets.indexOf(respBucket(p)) === -1) return;
+      if (f.contactDays && p.lastContact && (TODAY - p.lastContact) < Number(f.contactDays) * 86400000) return;
+      if (f.maxContacts !== '' && f.maxContacts != null && p.contacts > Number(f.maxContacts)) return;
+      if (q && (p.id + p.name + p.email1 + p.notes).toLowerCase().indexOf(q) === -1) return;
+      if (f.denom === 'in' && p.denom) return;
+      if (f.denom === 'out' && !p.denom) return;
+      if (p.optout) { ex.optout++; return; }
+      if (ch === 'email' ? !p.email1 : !p.phone) { ex.noContact++; return; }
+      list.push(p);
+    });
+    const t = p => p.lastResp ? p.lastResp.getTime() : 0;
+    if (f.sort === 'oldest') list.sort((a, b) => t(a) - t(b));
+    if (f.sort === 'newest') list.sort((a, b) => t(b) - t(a));
+    return { list: list, excluded: ex };
+  }
+  const nowLabel = () => fmtShort(TODAY);
+  const API = {
+    getAppData: () => ({ hub: hub(), stats: stats(), sheetUrl: '#', updated: 'Nov 3, 9:00 AM (fictitious date)', log: LOG.slice(0, 25) }),
+    getAlumni: q => {
+      q = q || {}; const s = String(q.search || '').toLowerCase();
+      let list = ppl.filter(p => {
+        if (q.status && p.status !== q.status) return false;
+        if (q.cohort && p.cohort !== q.cohort) return false;
+        if (q.group === 'prevNotYet' && !(p.prevYes && p.status !== STATUS.DONE && !p.optout && !p.denom)) return false;
+        if (q.group === 'excluded' && !p.optout) return false;
+        if (q.group === 'outDenom' && !(p.denom && !p.optout)) return false;
+        if (q.group === 'sfUpd' && !p.sfUpd) return false;
+        if (q.group && q.group.indexOf('cons:') === 0 && consistency(p).label !== q.group.slice(5)) return false;
+        if (s && (p.id + p.name + p.email1 + p.phone + p.cohort + p.business + p.notes).toLowerCase().indexOf(s) === -1) return false;
+        return true;
+      });
+      const total = list.length;
+      list = list.slice(0, 300).map(p => ({
+        id: p.id, name: p.name, business: p.business, location: p.location, email1: p.email1, email2: '', phone: p.phone, wa: p.phone ? 'https://wa.me/15555550100' : '',
+        link: 'https://example.com/survey?id=' + p.id, cohort: p.cohort, program: p.program, status: p.status, prev: p.prevYes ? 'Yes' : '',
+        latest: p.status === STATUS.DONE && p.done ? fmt(p.done) : (p.lastResp ? fmt(p.lastResp) : (isNew(p.cohort) ? 'First survey (' + YEAR + ' cohort)' : NOHIST)),
+        newCohort: isNew(p.cohort), lastContact: fmt(p.lastContact), channel: p.channel, contacts: p.contacts, notes: p.notes, optout: p.optout, denom: p.denom,
+        completed: fmt(p.done), lastBy: p.lastBy, sfUpd: p.sfUpd, revSurvey: p.rev ? money(p.rev) : '', revLast: money(p.revLast),
+        revenue: p.rev ? money(p.rev) : money(p.revLast), revSource: p.rev ? 'Reported on survey' : 'Approximate, last year', years: yearsOf(p), consistency: consistency(p)
+      }));
+      return { total: total, list: list };
+    },
+    updateAlumni: (id, ch) => {
+      const p = ppl.find(x => x.id === id); if (!p) throw new Error('Alumni not found.');
+      if (ch.status !== undefined) { if (ch.status === STATUS.DONE && !p.done) p.done = new Date(TODAY); p.status = ch.status;
+        p.history.unshift({ date: nowLabel(), channel: 'Status', type: 'Status: ' + ch.status, result: 'Changed', note: '', by: 'you@example.com' }); }
+      if (ch.notes !== undefined) { p.notes = ch.notes; if (ch.notes) p.history.unshift({ date: nowLabel(), channel: 'Note', type: 'Note', result: 'Note', note: ch.notes, by: 'you@example.com' }); }
+      if (ch.sfUpd !== undefined) { p.sfUpd = !!ch.sfUpd; p.history.unshift({ date: nowLabel(), channel: 'Salesforce', type: ch.sfUpd ? 'Update in Salesforce required' : 'Salesforce updated', result: ch.sfUpd ? 'Flag' : 'Done', note: ch.sfNote || '', by: 'you@example.com' }); }
+      return true;
+    },
+    logTouchpoint: (id, t) => {
+      const p = ppl.find(x => x.id === id); p.contacts++; p.lastContact = new Date(TODAY); p.channel = t.channel; p.lastBy = 'you@example.com';
+      if (p.status === STATUS.NONE) p.status = STATUS.CONTACTED;
+      p.history.unshift({ date: nowLabel(), channel: t.channel, type: 'Touchpoint', result: 'Sent', note: t.note || '', by: 'you@example.com' });
+      LOG.unshift({ date: nowLabel(), name: p.name, channel: t.channel, template: 'Touchpoint', result: 'Sent', detail: t.note || '', by: 'you@example.com' });
+      return true;
+    },
+    getHistory: id => ppl.find(x => x.id === id).history,
+    previewSegment: (f, ch) => {
+      const r = filterSeg(f, ch);
+      return { count: r.list.length, excluded: r.excluded, ids: r.list.map(p => p.id),
+        sample: r.list.slice(0, 25).map(p => ({ id: p.id, name: p.name, estado: p.status, cohorte: p.cohort, ultima: respBucket(p), denom: p.denom })) };
+    },
+    renderPreview: (name, ch, id) => {
+      const p = ppl.find(x => x.id === id) || ppl[0], t = TPL[name];
+      if (!t) return { error: 'Template not found.' };
+      const out = { to: p.name, subject: render(t.s, p), body: render(t.b, p) };
+      if (ch === 'wa_api') { out.waName = t.wa || 'survey_template'; out.waLang = 'en_US'; out.params = [p.first, String(YEAR), 'https://example.com/survey?id=' + p.id]; }
+      return out;
+    },
+    sendTest: () => ({ ok: true, msg: 'Demo only: no test message was sent.' }),
+    sendBatch: (ids, tpl, ch) => {
+      let sent = 0;
+      ids.forEach(id => { const p = ppl.find(x => x.id === id); if (!p || p.optout) return; sent++; p.contacts++; p.lastContact = new Date(TODAY);
+        p.channel = ch === 'email' ? 'Email' : 'WhatsApp API'; p.lastBy = 'you@example.com'; if (p.status === STATUS.NONE) p.status = STATUS.CONTACTED;
+        p.history.unshift({ date: nowLabel(), channel: p.channel, type: tpl, result: 'Sent', note: 'Demo only', by: 'you@example.com' });
+        LOG.unshift({ date: nowLabel(), name: p.name, channel: p.channel, template: tpl, result: 'Sent', detail: 'Demo only, nothing was really sent', by: 'you@example.com' }); });
+      return { sent: sent, failed: 0, skipped: 0, errors: [], quota: 93 - sent };
+    },
+    refreshDashboard: () => true,
+    createSegmentSheet: (f) => { const r = filterSeg(f, 'wa_manual'); return { count: r.list.length, excluded: r.excluded }; },
+    importResponsesCsv: () => ({ total: 0, matched: 0, newlyMarked: 0, unmatched: [], error: 'Demo only: file imports are disabled.' }),
+    syncResponsesFromSheet: () => ({ error: 'Demo only: there is no real export tab to read.' }),
+    setAutoReminders: on => { auto.active = !!on; auto.trigger = !!on; auto.enabled = on ? 'Yes' : 'No'; return auto; },
+    autoPreviewData: () => { const r = filterSeg({ statuses: [STATUS.CONTACTED, STATUS.REPLIED], contactDays: 7, maxContacts: 3, sort: 'oldest' }, 'email');
+      return { count: Math.min(r.list.length, 80), eligible: r.list.length, cap: '80', template: 'Reminder', channel: 'Email', names: r.list.slice(0, 40).map(p => p.name + ' · ' + respBucket(p) + ' · ' + p.contacts + ' msg') }; },
+    saveSalesforceCredentials: () => 'Demo only: nothing was saved.',
+    testSalesforce: () => 'Demo only: there is no real connection in this page.',
+    syncSalesforce: () => ({ summary: 'Demo only: no real sync was run. In the real tool this reads the report and updates the list without touching the outreach columns.' }),
+    setSalesforceAutoSync: on => { sf.auto = !!on; return sf; },
+    importReportCsv: () => ({ summary: 'Demo only: file imports are disabled.' }),
+    saveWhatsAppToken: () => 'Demo only: nothing was saved.',
+    generateWebhookToken: () => 'demo-token-0000-not-real'
+  };
+  function makeRunner(ok, fail) {
+    return new Proxy({}, { get: (t, k) => k === 'withSuccessHandler' ? f => makeRunner(f, fail) : k === 'withFailureHandler' ? f => makeRunner(ok, f) :
+      (...args) => setTimeout(() => { try { if (!API[k]) throw new Error('Not available in the demo: ' + k); const r = API[k].apply(null, args); ok && ok(JSON.parse(JSON.stringify(r === undefined ? null : r))); } catch (e) { fail && fail(e); } }, 50) });
+  }
+  window.google = { script: { run: makeRunner(null, null) } };
+})();
+</script>
+
+<script>
+  let APP = null, DATA = null, STATS = null, SEGMENT_IDS = [], confirmArmed = false, aTimer = null;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const run = (fn, ...args) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const fmtN = n => Number(n || 0).toLocaleString('en-US');
+
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+    if (name === 'alumni') loadAlumni();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.tab));
+
+  async function load() {
+    $('updated').textContent = 'Refreshing…';
+    try {
+      APP = await run('getAppData');
+      DATA = APP.hub; STATS = APP.stats;
+      $('updated').textContent = 'Updated ' + APP.updated;
+      $('subtitle').textContent = STATS.year + ' ALUMNI ANNUAL SURVEY';
+      $('btnSheet').href = APP.sheetUrl;
+      $('bAlumni').textContent = fmtN(DATA.total);
+      $('bSent').textContent = fmtN(STATS.sent7);
+      renderOverview();
+      setupOutreach();
+      renderLog();
+      renderSettings();
+      if (!$('respTarget').options.length) {
+        for (let y = STATS.year; y >= STATS.year - 7; y--) $('respTarget').insertAdjacentHTML('beforeend', '<option value="' + y + '">' + y + (y === STATS.year ? ' (this year)' : y === STATS.prevYear ? ' (last year)' : '') + '</option>');
+      }
+      if (!$('aStatus').options[1]) {
+        $('aStatus').innerHTML += DATA.statuses.map(s => '<option>' + esc(s) + '</option>').join('');
+        $('aCohort').innerHTML += DATA.cohorts.map(s => '<option>' + esc(s) + '</option>').join('');
+      }
+    } catch (e) {
+      $('updated').textContent = 'Could not load';
+      $('panel-overview').innerHTML = '<div class="card err">Error: ' + esc(e.message) + '</div>';
+    }
+  }
+  $('btnRefresh').onclick = load;
+
+  function groupRows(list) {
+    const past = (STATS && STATS.pastYears) || [];
+    if (!list.length) return '<tr><td class="empty" colspan="' + (past.length ? 6 : 5) + '">No data yet</td></tr>';
+    return list.map(g => '<tr><td><b>' + esc(g.name) + '</b></td><td class="num">' + fmtN(g.total) + '</td><td class="num"><span class="pill p-green">' + fmtN(g.done) + '</span></td>' +
+      '<td class="num">' + pct(g.done, g.total) + '%</td><td class="rowbar"><div class="bar"><span class="done" style="width:' + pct(g.done, g.total) + '%"></span></div></td>' +
+      (past.length ? '<td class="num small muted" style="white-space:nowrap">' + past.map((y, i) => y + ': <b>' + fmtN((g.past || [])[i] || 0) + '</b> · ' + pct((g.past || [])[i] || 0, g.total) + '%').join('<br>') + '</td>' : '') + '</tr>').join('');
+  }
+  function groupTable(title, first, list, note) {
+    const past = (STATS && STATS.pastYears) || [];
+    return '<div class="card"><div class="section-head"><div class="label">' + title + '</div>' + (note ? '<span class="note">' + note + '</span>' : '') + '</div>' +
+      '<div class="scroll"><table><tr><th>' + first + '</th><th class="num">Alumni</th><th class="num">Completed ' + STATS.year + '</th><th class="num">Rate</th><th></th>' +
+      (past.length ? '<th class="num">Completed before</th>' : '') + '</tr>' + groupRows(list) + '</table></div></div>';
+  }
+
+  function renderOverview() {
+    const s = STATS;
+    const goalPct = s.goal ? Math.min(100, pct(s.done, s.goal)) : null;
+    const trend = s.last14 - s.prev14;
+    let pace = '+' + s.last14 + ' in the last 14 days';
+    if (s.projected !== null) pace += ' · heading to ' + fmtN(s.projected);
+    if (s.neededPerWeek !== null) pace += ' · needs ' + s.neededPerWeek + '/week to reach the goal';
+    const chips = [];
+    chips.push('<span class="chip ' + (trend >= 0 ? 'green' : 'amber') + '">' + (trend >= 0 ? '▲ ' : '▼ ') + Math.abs(trend) + ' vs. the 14 days before</span>');
+    if (s.goal && s.projected !== null) chips.push(s.projected >= s.goal ? '<span class="chip green">✔ On track for the goal</span>' : '<span class="chip amber">⚠ Behind the goal pace</span>');
+
+    const maxW = Math.max(1, ...s.weeks.map(w => w.n));
+    const weeks = s.weeks.length ? '<div class="weeks">' + s.weeks.slice(-14).map(w =>
+      '<div class="wk"><div class="n">' + w.n + '</div><div class="col" style="height:' + Math.max(4, Math.round(w.n / maxW * 120)) + 'px"></div><div class="d">' + esc(w.label) + '</div></div>').join('') + '</div>'
+      : '<div class="empty">Completions will show up here week by week.</div>';
+
+    const statusPill = (name, n) => {
+      const cls = name === 'Completed' ? 'p-green' : name === 'Replied, pending' ? 'p-amber' : name === 'Contacted' ? 'p-purple' : name === 'Invalid contact info' ? 'p-red' : 'p-grey';
+      return '<tr><td><b>' + esc(name) + '</b></td><td class="num"><span class="pill ' + cls + '">' + fmtN(n) + '</span></td><td class="num">' + pct(n, s.total) + '%</td></tr>';
+    };
+
+    $('panel-overview').innerHTML =
+      '<div class="grid g4">' +
+        '<div class="card dark"><div class="label">Completed ' + s.year + '</div><div class="big">' + fmtN(s.done) + '</div><div>of ' + fmtN(s.total) + ' alumni in the denominator</div></div>' +
+        '<div class="card soft"><div class="label">Completion rate</div><div class="big">' + pct(s.done, s.total) + '%</div><div class="muted">' + fmtN(s.pending) + ' still pending</div></div>' +
+        '<div class="card soft"><div class="label">Completed ' + s.prevYear + ', not yet ' + s.year + '</div><div class="big">' + fmtN(s.prevNotYet) + '</div><div class="muted">Usually the best people to reach out to</div></div>' +
+        '<div class="card soft"><div class="label">Days to go</div><div class="big">' + (s.daysLeft === null ? '–' : fmtN(s.daysLeft)) + '</div><div class="muted">' + (s.daysLeft === null ? 'Add SURVEY_CLOSE_DATE in Config' : 'until the survey closes (' + esc(s.closeDate) + ')') + '</div></div>' +
+      '</div>' +
+
+      '<div class="card section"><div class="section-head"><div class="label">Progress</div><span class="note">' + (s.goal ? 'Full bar = goal of ' + fmtN(s.goal) : 'Full bar = everyone in the denominator') + '</span></div>' +
+        '<div class="bar" style="height:18px"><span class="done" style="width:' + (s.goal ? goalPct : pct(s.done, s.total)) + '%"></span></div>' +
+        '<div style="margin-top:12px">' + esc(pace) + '</div><div>' + chips.join('') + '</div></div>' +
+
+      '<div class="grid g6 section">' +
+        tile('Not contacted yet', s.notContacted, 'In the denominator, no message logged', 'status:Not contacted') +
+        tile('Contacted, not completed', s.contactedNotDone, 'Got a message, survey still open', 'status:Contacted') +
+        tile('Returning respondents', s.prevYes ? pct(s.retained, s.prevYes) + '%' : '–', fmtN(s.retained) + ' of ' + fmtN(s.prevYes) + ' who completed in ' + s.prevYear, 'group:prevNotYet') +
+        tile('Outside the denominator', fmtN(s.outDenom.done) + ' / ' + fmtN(s.outDenom.total), 'Completed, for data updates only', 'group:outDenom') +
+        tile('Excluded from survey', s.excluded, 'Never contacted, not counted', 'group:excluded') +
+        tile('Messages sent', s.sent7, 'Last 7 days · ' + fmtN(s.sent30) + ' in 30 days', 'tab:outreach') +
+        tile('Salesforce updates pending', s.sfUpd, 'Marked "Update in Salesforce required"', 'group:sfUpd') +
+      '</div>' +
+
+      (s.newCohortNames && s.newCohortNames.length ? '<div class="section">' +
+        groupTable(s.year + ' cohorts', 'Cohort', s.byNewCohort,
+          fmtN(s.newCohortsTotal.done) + ' of ' + fmtN(s.newCohortsTotal.total) + ' completed (' + pct(s.newCohortsTotal.done, s.newCohortsTotal.total) + '%) · first survey for these cohorts · Config > NEW_COHORTS') + '</div>' : '') +
+      '<div class="grid g2 section">' +
+        groupTable('By latest response', 'Latest response', s.byResp, 'How fresh their data is, and who is likely to complete') +
+        '<div class="card"><div class="label">Completions per week</div>' + weeks + '</div>' +
+      '</div>' +
+
+      '<div class="grid g2 section">' +
+        groupTable('By cohort', 'Cohort', s.byCohort) +
+        (s.byProgram && s.byProgram.length ? groupTable('By program', 'Program', s.byProgram) :
+          groupTable('Consistency in previous surveys', 'Answered before', s.byConsistency,
+            s.loadedYears.length ? 'Based on the responses loaded for ' + s.loadedYears.join(', ') : 'Load past years\' responses (Responses tab) to see this')) +
+      '</div>' +
+      (s.byProgram && s.byProgram.length ? '<div class="grid g2 section">' + groupTable('Consistency in previous surveys', 'Answered before', s.byConsistency,
+            s.loadedYears.length ? 'Based on the responses loaded for ' + s.loadedYears.join(', ') : 'Load past years\' responses (Responses tab) to see this') + '</div>' : '') +
+
+      '<div class="grid g2 section">' +
+        '<div class="card"><div class="label">Status</div><table><tr><th>Status</th><th class="num">Alumni</th><th class="num">%</th></tr>' + s.byStatus.map(x => statusPill(x.name, x.total)).join('') + '</table></div>' +
+        '<div class="card"><div class="label">' + s.prevYear + ' vs ' + s.year + '</div><table><tr><th>Group</th><th class="num">Alumni</th><th class="num">Completed ' + s.year + '</th><th class="num">Not yet</th></tr>' +
+          s.cross.map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num">' + fmtN(c.total) + '</td><td class="num"><span class="pill p-green">' + fmtN(c.done) + '</span></td><td class="num"><span class="pill p-amber">' + fmtN(c.total - c.done) + '</span></td></tr>').join('') +
+        '</table>' +
+        '<div class="label" style="margin-top:22px">Outreach, last 30 days</div><table><tr><th>Channel</th><th class="num">Sent</th><th class="num">Automatic</th></tr>' +
+          s.channels.map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num">' + fmtN(c.sent) + '</td><td class="num">' + fmtN(c.auto) + '</td></tr>').join('') + '</table></div>' +
+      '</div>';
+
+    document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => {
+      const [kind, val] = el.dataset.go.split(':');
+      if (kind === 'tab') return showTab(val);
+      $('aSearch').value = ''; $('aStatus').value = kind === 'status' ? val : ''; $('aGroup').value = kind === 'group' ? val : ''; $('aCohort').value = '';
+      showTab('alumni');
+    });
+  }
+  function tile(label, value, sub, go) {
+    return '<div class="tile click" data-go="' + go + '"><div class="small">' + esc(label) + '</div><div class="mid">' + (typeof value === 'number' ? fmtN(value) : esc(value)) + '</div><div class="small muted">' + esc(sub) + '</div></div>';
+  }
+
+  async function loadAlumni() {
+    const q = { search: $('aSearch').value, status: $('aStatus').value, cohort: $('aCohort').value, group: $('aGroup').value };
+    $('aCount').textContent = 'Searching…';
+    try {
+      const res = await run('getAlumni', q);
+      $('aCount').textContent = fmtN(res.total) + ' alumni' + (res.total > res.list.length ? ' (showing the first ' + res.list.length + ')' : '');
+      if (!res.list.length) { $('aTable').innerHTML = '<tr><td class="empty">Nobody matches.</td></tr>'; return; }
+      $('aTable').innerHTML = '<tr><th>Name · account</th><th>Contact</th><th>Cohort</th><th>Revenue</th><th>Surveys</th><th>' + STATS.year + ' status</th><th>Last contact</th><th>Notes</th><th></th></tr>' +
+        res.list.map(a => '<tr data-id="' + esc(a.id) + '">' +
+          '<td><div class="nm">' + esc(a.name) + '</div>' + (a.business ? '<div class="small"><b>' + esc(a.business) + '</b></div>' : '') + '<span class="muted small mono">' + esc(a.id) + '</span>' +
+            (a.optout ? '<span class="tag">excluded</span>' : '') + (a.denom ? '<span class="tag">outside denom.</span>' : '') + (a.sfUpd ? '<span class="tag sf">update in SF</span>' : '') + '</td>' +
+          '<td class="small">' + (a.email1 ? '<a href="mailto:' + esc(a.email1) + '">' + esc(a.email1) + '</a><br>' : '') + (a.email2 ? '<a href="mailto:' + esc(a.email2) + '">' + esc(a.email2) + '</a><br>' : '') +
+            (a.wa ? '<a href="' + esc(a.wa) + '">💬 ' + esc(a.phone) + '</a><br>' : (a.phone ? esc(a.phone) + '<br>' : '<span class="muted">No phone</span><br>')) +
+            (a.link ? '<button class="linkbtn" data-copy="' + esc(a.link) + '">Copy survey link</button>' : '') + '</td>' +
+          '<td class="small">' + esc(a.cohort) + (a.program ? '<br><span class="muted">' + esc(a.program) + '</span>' : '') + (a.location ? '<br><span class="muted">' + esc(a.location) + '</span>' : '') + '</td>' +
+          '<td class="small">' + (a.revenue ? '<b>' + esc(a.revenue) + '</b><br><span class="muted">' + esc(a.revSource) + '</span>' + (a.revSurvey && a.revLast ? '<br><span class="muted">Last year approx.: ' + esc(a.revLast) + '</span>' : '') : '<span class="muted">–</span>') + '</td>' +
+          '<td class="small">Latest: <b>' + esc(a.latest) + '</b><br>' +
+            (a.status !== 'Completed' && !a.newCohort && a.years.indexOf(STATS.year - 1) === -1 && a.years.indexOf(STATS.year - 2) === -1
+              ? '<span class="tag warn">No response in ' + (STATS.year - 2) + ' or ' + (STATS.year - 1) + '</span>' + (a.years.length ? '<br><span class="muted">Answered: ' + esc(a.years.join(', ')) + '</span>' : '')
+              : '<span class="muted">Answered: ' + esc(a.years.join(', ')) + '</span>') +
+            (a.consistency.of ? '<br><span class="muted">' + a.consistency.answered + ' of ' + a.consistency.of + ' years · ' + esc(a.consistency.label) + '</span>' : '') + '</td>' +
+          '<td><select class="stsel">' + DATA.statuses.map(s => '<option' + (s === a.status ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>' +
+            (a.completed ? '<div class="small muted">' + esc(a.completed) + '</div>' : '') + '</td>' +
+          '<td class="small">' + (a.lastContact ? esc(a.lastContact) + '<br><span class="muted">' + esc(a.channel) + ' · ' + a.contacts + (a.contacts === 1 ? ' contact' : ' contacts') + (a.lastBy ? '<br>by ' + esc(a.lastBy.split('@')[0]) : '') + '</span>' : '<span class="muted">Never</span>') + '</td>' +
+          '<td><input type="text" class="notes" value="' + esc(a.notes) + '" placeholder="Add a note"></td>' +
+          '<td><div class="actbtns"><button class="btn btn-line btn-sm act-log">+ Log contact</button><button class="linkbtn act-hist">History</button>' +
+            '<label class="small"><input type="checkbox" class="act-sf"' + (a.sfUpd ? ' checked' : '') + '> Update in SF</label></div></td></tr>').join('');
+      $('aTable').querySelectorAll('.stsel').forEach(sel => sel.onchange = () => saveAlumni(sel, { status: sel.value }));
+      $('aTable').querySelectorAll('.notes').forEach(inp => inp.onchange = () => saveAlumni(inp, { notes: inp.value }));
+      $('aTable').querySelectorAll('.act-log').forEach(b => b.onclick = () => openTouch(b.closest('tr')));
+      $('aTable').querySelectorAll('.act-hist').forEach(b => b.onclick = () => openHistory(b.closest('tr')));
+      $('aTable').querySelectorAll('.act-sf').forEach(c => c.onchange = () => {
+        let note = '';
+        if (c.checked) { note = window.prompt('What needs to be updated in Salesforce? (optional)') || ''; }
+        saveAlumni(c, { sfUpd: c.checked, sfNote: note });
+      });
+      $('aTable').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyText(b.dataset.copy, b));
+    } catch (e) { $('aCount').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+  }
+  function detailRow(tr, html) {
+    const next = tr.nextElementSibling;
+    if (next && next.classList.contains('detail')) next.remove();
+    const d = document.createElement('tr'); d.className = 'detail';
+    d.innerHTML = '<td colspan="9">' + html + '</td>';
+    tr.after(d);
+    return d;
+  }
+  function openTouch(tr) {
+    const d = detailRow(tr, '<div class="touch"><b>Log a contact</b><select class="t-ch"><option>WhatsApp</option><option>Call</option><option>Email</option><option>Meeting</option><option>Text message</option><option>Other</option></select>' +
+      '<input type="text" class="t-note" placeholder="What happened? e.g. Said she will fill it out this week">' +
+      '<button class="btn btn-dark btn-sm t-save">Save</button><button class="linkbtn t-cancel">Cancel</button></div><div class="small muted">Saved with today\'s date and your name. It updates Last contact and # contacts.</div>');
+    d.querySelector('.t-cancel').onclick = () => d.remove();
+    d.querySelector('.t-save').onclick = async () => {
+      const btn = d.querySelector('.t-save'); btn.disabled = true; btn.textContent = 'Saving…';
+      try { await run('logTouchpoint', tr.dataset.id, { channel: d.querySelector('.t-ch').value, note: d.querySelector('.t-note').value }); await loadAlumni(); }
+      catch (e) { btn.disabled = false; btn.textContent = 'Save'; alertMsg(e.message); }
+    };
+    d.querySelector('.t-note').focus();
+  }
+  async function openHistory(tr) {
+    const d = detailRow(tr, '<span class="muted">Loading history…</span>');
+    try {
+      const h = await run('getHistory', tr.dataset.id);
+      d.firstChild.innerHTML = '<div class="touch"><b>Touchpoints</b><button class="linkbtn t-close">Close</button></div>' + (h.length ?
+        '<table class="hist"><tr><th>When</th><th>Channel</th><th>Type</th><th>Note</th><th>Team member</th></tr>' + h.map(x =>
+          '<tr><td class="mono">' + esc(x.date) + '</td><td>' + esc(x.channel) + '</td><td>' + esc(x.type) + (x.result && ['Sent', 'Note', 'Flag', 'Done', 'Changed'].indexOf(x.result) === -1 ? ' <span class="pill p-red">' + esc(x.result) + '</span>' : '') + '</td><td>' + esc(x.note) + '</td><td>' + esc(x.by) + '</td></tr>').join('') + '</table>'
+        : '<span class="muted">No touchpoints yet.</span>');
+      d.querySelector('.t-close').onclick = () => d.remove();
+    } catch (e) { d.firstChild.innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+  }
+  async function saveAlumni(el, changes) {
+    const id = el.closest('tr').dataset.id;
+    el.disabled = true;
+    try { await run('updateAlumni', id, changes); el.style.borderColor = '#2F7D4F'; }
+    catch (e) { el.style.borderColor = '#9E2F2A'; alertMsg(e.message); }
+    finally { el.disabled = false; }
+  }
+  function alertMsg(t) { $('aCount').innerHTML = '<span class="err">' + esc(t) + '</span>'; }
+  function copyText(t, btn) {
+    const done = () => { const o = btn.textContent; btn.textContent = 'Copied ✔'; setTimeout(() => btn.textContent = o, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => window.prompt('Copy the link:', t));
+    else { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+  }
+  ['aSearch'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(aTimer); aTimer = setTimeout(loadAlumni, 350); }));
+  ['aStatus', 'aCohort', 'aGroup'].forEach(id => $(id).addEventListener('change', loadAlumni));
+
+  function channel() { return document.querySelector('input[name=channel]:checked').value; }
+  function multi(id) { return Array.from($(id).selectedOptions).map(o => o.value); }
+  function filters() {
+    return {
+      statuses: Array.from(document.querySelectorAll('.st:checked')).map(c => c.value),
+      prev: $('prev').value, cohorts: multi('cohorts'), programs: multi('programs'),
+      contactDays: $('contactDays').value, maxContacts: $('maxContacts').value, search: $('search').value,
+      respBuckets: multi('respBuckets'), denom: $('denom').value, sort: $('sort').value,
+    };
+  }
+  function fillSelect(id, values) {
+    const keep = multi(id);
+    $(id).innerHTML = values.map(v => '<option' + (keep.indexOf(v) > -1 ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+  }
+  function resetConfirm() { confirmArmed = false; $('btnSend').textContent = 'Send to segment'; }
+  function showErr(e) { $('sendMsg').innerHTML = '<span class="err">' + esc(e.message || e) + '</span>'; }
+
+  let outreachReady = false;
+  function setupOutreach() {
+    document.querySelectorAll('.py').forEach(x => x.textContent = DATA.prevYear);
+    document.querySelectorAll('.cy').forEach(x => x.textContent = DATA.year);
+    $('prevLabel').textContent = 'Completed ' + DATA.prevYear;
+    if (!outreachReady) {
+      $('statusBoxes').innerHTML = DATA.statuses.map(s =>
+        '<label><input type="checkbox" class="st" value="' + esc(s) + '"' + (DATA.defaultStatuses.indexOf(s) > -1 ? ' checked' : '') + '> ' + esc(s) + '</label>').join('');
+      outreachReady = true;
+    }
+    fillSelect('cohorts', DATA.cohorts); fillSelect('programs', DATA.programs); fillSelect('respBuckets', DATA.respBuckets);
+    $('quotaTag').textContent = DATA.quota == null ? '' : DATA.quota + ' left today';
+    $('waTag').textContent = DATA.wa.token && DATA.wa.phoneId ? 'set up' : 'not set up';
+    refreshTemplates();
+    $('sendMsg').innerHTML = '';
+    if (!DATA.surveyReady) $('sendMsg').innerHTML = '<span class="warn">⚠️ The survey link is missing in Config &gt; SURVEY_BASE_URL.</span>';
+    if (!DATA.total) $('sendMsg').innerHTML += '<div class="warn">The Alumni list is empty. Sync or import your Salesforce report first (Settings tab).</div>';
+  }
+  function refreshTemplates() {
+    const ch = channel();
+    const cur = $('template').value;
+    const list = ch === 'email' ? DATA.templates.email : DATA.templates.whatsapp;
+    $('template').innerHTML = list.map(v => '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+    $('sendButtons').style.display = ch === 'wa_manual' ? 'none' : 'block';
+    $('manualButtons').style.display = ch === 'wa_manual' ? 'block' : 'none';
+    resetConfirm();
+  }
+  document.querySelectorAll('input[name=channel]').forEach(r => r.onchange = () => { refreshTemplates(); $('segBox').style.display = 'none'; SEGMENT_IDS = []; });
+  ['prev', 'cohorts', 'programs', 'contactDays', 'maxContacts', 'search', 'template', 'respBuckets', 'denom', 'sort'].forEach(id => $(id).addEventListener('change', resetConfirm));
+  document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('st')) resetConfirm(); });
+
+  async function loadSegment() {
+    const seg = await run('previewSegment', filters(), channel());
+    SEGMENT_IDS = seg.ids;
+    $('segBox').style.display = 'block';
+    $('segCount').textContent = fmtN(seg.count);
+    const ex = [];
+    if (seg.excluded.optout) ex.push(seg.excluded.optout + ' excluded from survey');
+    if (seg.excluded.noContact) ex.push(seg.excluded.noContact + ' without ' + (channel() === 'email' ? 'an email' : 'a valid phone'));
+    $('segExcluded').textContent = ex.join(' · ');
+    $('segList').innerHTML = seg.sample.map(s => '<tr><td><b>' + esc(s.name) + '</b></td><td class="small">' + esc(s.cohorte) + '</td><td class="small">' + esc(s.estado) + '</td><td class="small">' + esc(s.ultima) + (s.denom ? ' <span class="tag">outside denom.</span>' : '') + '</td></tr>').join('') +
+      (seg.count > seg.sample.length ? '<tr><td colspan="4" class="small muted">… and ' + fmtN(seg.count - seg.sample.length) + ' more</td></tr>' : '');
+    return seg;
+  }
+
+  $('btnPreset').onclick = async () => {
+    showTab('outreach');
+    document.querySelectorAll('.st').forEach(c => c.checked = DATA.defaultStatuses.indexOf(c.value) > -1);
+    $('prev').value = 'Yes';
+    ['cohorts', 'programs', 'respBuckets'].forEach(id => Array.from($(id).options).forEach(o => o.selected = false));
+    $('contactDays').value = ''; $('maxContacts').value = ''; $('search').value = ''; $('denom').value = 'any';
+    resetConfirm();
+    try { await loadSegment(); } catch (e) { showErr(e); }
+  };
+  $('btnSegment').onclick = async () => { resetConfirm(); try { await loadSegment(); } catch (e) { showErr(e); } };
+
+  $('btnPreview').onclick = async () => {
+    try {
+      if (!SEGMENT_IDS.length) await loadSegment();
+      const p = await run('renderPreview', $('template').value, channel(), SEGMENT_IDS[0] || '');
+      $('prevBox').style.display = 'block';
+      if (p.error) { $('prevMeta').innerHTML = '<span class="err">' + esc(p.error) + '</span>'; $('prevBody').textContent = ''; return; }
+      let meta = 'Example for: <b>' + esc(p.to) + '</b>';
+      if (p.warning) meta += '<br><span class="warn">⚠️ ' + esc(p.warning) + '</span>';
+      if (channel() === 'wa_api') meta += '<br>Meta template: <b>' + esc(p.waName) + '</b> (' + esc(p.waLang) + ') · parameters: ' + p.params.map(esc).join(' | ') +
+        '<br>The final text is the one approved in Meta; below is the reference version.';
+      $('prevMeta').innerHTML = meta;
+      $('prevBody').textContent = (p.subject ? 'Subject: ' + p.subject + '\n\n' : '') + p.body;
+    } catch (e) { $('prevMeta').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+  };
+
+  $('btnTest').onclick = async () => {
+    $('sendMsg').textContent = 'Sending test…';
+    try {
+      if (!SEGMENT_IDS.length) await loadSegment();
+      const r = await run('sendTest', $('template').value, channel(), SEGMENT_IDS[0] || '');
+      $('sendMsg').innerHTML = '<span class="' + (r.ok ? 'ok' : 'err') + '">' + esc(r.msg) + '</span>';
+    } catch (e) { showErr(e); }
+  };
+
+  $('btnSend').onclick = async () => {
+    try {
+      if (!confirmArmed) {
+        const seg = await loadSegment();
+        if (!seg.count) { $('sendMsg').innerHTML = '<span class="warn">The segment is empty.</span>'; return; }
+        confirmArmed = true;
+        $('btnSend').textContent = 'Confirm: send "' + $('template').value + '" to ' + fmtN(seg.count);
+        $('sendMsg').innerHTML = '<span class="warn">Check the preview, then click again to confirm.</span>';
+        return;
+      }
+      resetConfirm();
+      const ids = SEGMENT_IDS.slice(), tpl = $('template').value, ch = channel();
+      const batch = ch === 'email' ? 15 : 10;
+      let sent = 0, failed = 0, errors = [], quota = null;
+      $('btnSend').disabled = $('btnTest').disabled = true;
+      $('progWrap').style.display = 'block';
+      for (let i = 0; i < ids.length; i += batch) {
+        $('sendMsg').textContent = 'Sending… ' + Math.min(i + batch, ids.length) + ' of ' + ids.length;
+        const r = await run('sendBatch', ids.slice(i, i + batch), tpl, ch);
+        sent += r.sent; failed += r.failed; errors = errors.concat(r.errors || []); if (r.quota != null) quota = r.quota;
+        $('progBar').style.width = Math.round(Math.min(i + batch, ids.length) / ids.length * 100) + '%';
+        if (r.stop) break;
+      }
+      $('sendMsg').innerHTML = '<span class="ok">✅ Sent: ' + sent + ' (demo only, nothing was really sent)</span>' + (failed ? ' · <span class="err">Errors: ' + failed + '</span>' : '') +
+        (errors.length ? '<pre>' + esc(errors.slice(0, 20).join('\n')) + '</pre>' : '') +
+        '<div class="note">Everything is recorded in "Outreach Log".</div>';
+      run('refreshDashboard');
+      load();
+    } catch (e) { showErr(e); }
+    finally { $('btnSend').disabled = $('btnTest').disabled = false; }
+  };
+
+  $('btnManual').onclick = async () => {
+    $('sendMsg').textContent = 'Creating tab…';
+    try {
+      const r = await run('createSegmentSheet', filters(), $('template').value);
+      $('sendMsg').innerHTML = '<span class="ok">"Segment" tab would be created in the spreadsheet with ' + r.count + ' alumni (demo only).</span>' +
+        (r.excluded.noContact ? '<div class="note">' + r.excluded.noContact + ' without a valid phone.</div>' : '');
+    } catch (e) { showErr(e); }
+  };
+
+  function renderLog() {
+    const l = APP.log;
+    $('logTable').innerHTML = l.length ? '<tr><th>When</th><th>Alumni</th><th>Channel</th><th>Template / type</th><th>Note</th><th>Team member</th><th>Result</th></tr>' + l.map(x =>
+      '<tr><td class="small mono">' + esc(x.date) + '</td><td><b>' + esc(x.name) + '</b></td><td class="small">' + esc(x.channel) + '</td><td class="small">' + esc(x.template) +
+      (String(x.detail).indexOf('Automatic') > -1 ? ' <span class="tag">auto</span>' : '') + '</td><td class="small">' + esc(x.detail) + '</td><td class="small">' + esc(String(x.by).split('@')[0]) + '</td><td><span class="pill ' + (x.result === 'Error' ? 'p-red' : 'p-green') + '">' + esc(x.result) + '</span></td></tr>').join('')
+      : '<tr><td class="empty">No messages sent yet.</td></tr>';
+  }
+
+  function showResp(r) {
+    if (r.error) { $('respBox').innerHTML = '<span class="err">' + esc(r.error) + '</span>'; return; }
+    $('respBox').innerHTML = '<div>Responses read: <b>' + r.total + '</b> · Matched: <b>' + r.matched + '</b> · <span class="ok">Newly marked: <b>' + r.newlyMarked + '</b></span></div>';
+    load();
+  }
+  $('btnImport').onclick = async () => { $('respBox').textContent = 'Importing…'; try { showResp(await run('importResponsesCsv', '', $('respTarget').value)); } catch (e) { showResp({ error: e.message }); } };
+  $('btnSyncSheet').onclick = async () => { $('respBox').textContent = 'Syncing…'; try { showResp(await run('syncResponsesFromSheet', $('respTarget').value)); } catch (e) { showResp({ error: e.message }); } };
+
+  function renderAuto(a) {
+    $('autoStatus').innerHTML = (a.active ? '<span class="chip green">On</span>' : '<span class="chip amber">Off</span>') +
+      '<div style="margin-top:8px">Days: <b>' + esc(a.days) + '</b> · around <b>' + esc(a.hour) + ':00</b> · template <b>' + esc(a.template) + '</b> by ' + esc(a.channel) +
+      '<br>At least ' + esc(a.minDays) + ' days between messages · stops: ' + esc(a.stop || 'no end date set') + '</div>';
+  }
+  function renderSettings() {
+    renderAuto(DATA.auto);
+    renderSf(DATA.sf);
+    $('waStatus').innerHTML = 'Token: ' + (DATA.wa.token ? '<span class="ok">saved</span>' : '<span class="err">missing</span>') +
+      ' · Phone number ID: ' + (DATA.wa.phoneId ? '<span class="ok">ready</span>' : '<span class="err">missing in Config</span>');
+    $('whStatus').innerHTML = DATA.webhook.token ? 'Webhook token: <code>' + esc(DATA.webhook.token) + '</code>' : 'No webhook token yet.';
+  }
+  $('btnAutoOn').onclick = async () => { try { renderAuto(await run('setAutoReminders', true)); $('autoMsg').innerHTML = '<span class="ok">Automatic reminders are on (demo).</span>'; } catch (e) { $('autoMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; } };
+  $('btnAutoOff').onclick = async () => { try { renderAuto(await run('setAutoReminders', false)); $('autoMsg').innerHTML = 'Automatic reminders are paused.'; } catch (e) { $('autoMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; } };
+  $('btnAutoPreview').onclick = async () => {
+    $('autoMsg').textContent = 'Checking…';
+    try {
+      const p = await run('autoPreviewData');
+      $('autoMsg').innerHTML = '<b>' + p.count + '</b> alumni would get "' + esc(p.template) + '" by ' + esc(p.channel) + ' (' + p.eligible + ' meet the rules, daily cap ' + esc(p.cap) + ').' +
+        (p.names.length ? '<pre>' + esc(p.names.join('\n')) + '</pre>' : '');
+    } catch (e) { $('autoMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+  };
+  function renderSf(sf) {
+    if (!sf) return;
+    $('sfStatus').innerHTML = (sf.auto ? '<span class="chip green">Daily sync on</span>' : '<span class="chip amber">Daily sync off</span>') +
+      '<div style="margin-top:8px">Source: the <b>' + esc(sf.tab) + '</b> tab (demo). Last sync: ' + esc(sf.lastSync) + ' · ' + esc(sf.lastResult) + '</div>';
+    $('btnSfAuto').textContent = sf.auto ? 'Pause daily sync' : 'Turn on daily sync';
+    $('btnSfAuto').dataset.on = sf.auto ? '1' : '';
+  }
+  const sfOut = (html) => $('sfMsg').innerHTML = html;
+  const sfErr = e => sfOut('<span class="err">' + esc(e.message || e) + '</span>');
+  $('btnSfSave').onclick = async () => { try { sfOut(esc(await run('saveSalesforceCredentials', $('sfId').value, $('sfSecret').value))); $('sfId').value = ''; $('sfSecret').value = ''; } catch (e) { sfErr(e); } };
+  $('btnSfTest').onclick = async () => { sfOut('Connecting…'); try { sfOut('<span class="ok">' + esc(await run('testSalesforce')) + '</span>'); } catch (e) { sfErr(e); } };
+  $('btnSfSync').onclick = async () => { sfOut('Syncing…'); try { const r = await run('syncSalesforce'); sfOut('<pre>' + esc(r.summary) + '</pre>'); } catch (e) { sfErr(e); } };
+  $('btnSfAuto').onclick = async () => { try { renderSf(await run('setSalesforceAutoSync', !$('btnSfAuto').dataset.on)); sfOut($('btnSfAuto').dataset.on ? '<span class="ok">Daily sync is on (demo).</span>' : 'Daily sync is paused.'); } catch (e) { sfErr(e); } };
+  $('btnSfCsv').onclick = async () => { try { const r = await run('importReportCsv', ''); $('sfCsvMsg').innerHTML = '<pre>' + esc(r.summary) + '</pre>'; } catch (e) { $('sfCsvMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; } };
+  $('btnToken').onclick = async () => { try { $('tokenMsg').textContent = await run('saveWhatsAppToken', $('waToken').value); $('waToken').value = ''; } catch (e) { $('tokenMsg').textContent = 'Error: ' + e.message; } };
+  $('btnWebhook').onclick = async () => {
+    try { const t = await run('generateWebhookToken'); $('whOut').innerHTML = 'Token: <code>' + esc(t) + '</code><br><span class="note">Demo value, not a real token.</span>'; }
+    catch (e) { $('whOut').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+  };
+
+  load();
+</script>
+</body>
+</html>
